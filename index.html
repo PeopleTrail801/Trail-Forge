@@ -32,6 +32,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trail Forge</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#04334f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trail Forge">
+<meta name="application-name" content="Trail Forge">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Trail Forge, a shared partner channel engine for a background screening company: a navy, cyan and green branded workspace with a daily action queue, a partner database with score rings, a drag-and-drop recruitment board, slide-out partner profiles with evidence-labeled intelligence, a one-tap activity logger, an outreach cadence, a 14-day activation plan, a referral ledger and a leadership command center. Also known as a partner relationship manager (PRM), channel CRM or partner recruitment tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -827,7 +836,7 @@ const A={
   copyHs:async()=>{const t=[...document.querySelectorAll("main table tbody tr")].map(r=>[...r.cells].map(c=>c.textContent).join("\t")).join("\n");try{await navigator.clipboard.writeText("Internal name\tLabel\tField type\n"+t);toast("Field list copied")}catch(e){toast("The browser blocked the clipboard")}},
   parseImp:()=>previewImport($("#imt").value),
   runImp:b=>{b.disabled=true;runImport()},
-  signin:async()=>{try{S.err=null;const pr=new firebase.auth.GoogleAuthProvider();if(ALLOWED_EMAIL_DOMAIN)pr.setCustomParameters({hd:ALLOWED_EMAIL_DOMAIN});await firebase.auth().signInWithPopup(pr)}catch(e){S.err="Sign-in didn't finish: "+(e.message||e.code);paint()}},
+  signin:async()=>{try{S.err=null;const pr=new firebase.auth.GoogleAuthProvider();if(ALLOWED_EMAIL_DOMAIN)pr.setCustomParameters({hd:ALLOWED_EMAIL_DOMAIN});try{await firebase.auth().signInWithPopup(pr)}catch(e){if(/popup|operation-not-supported|web-storage/.test(e.code||"")){await firebase.auth().signInWithRedirect(pr);return}throw e}}catch(e){S.err="Sign-in didn't finish: "+(e.message||e.code);paint()}},
   signout:async()=>{try{await firebase.auth().signOut()}catch(e){}location.reload()},
   backup:()=>{const data={app:"peopletrail-partner-engine",version:1,exported_at:new Date().toISOString()};for(const c of COLLS)data[c]=S[c];data.config=S.config;try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));a.download="trail-forge-backup-"+today()+".json";document.body.append(a);a.click();a.remove();toast("Backup downloaded")}catch(e){toast("This browser blocked the download")}},
   saveCfg:()=>{const r=$("#a-reps").value.split("\n").map(x=>x.trim()).filter(Boolean);const g=Math.max(1,+$("#a-goal").value||40);const c={id:"main",...(S.config||{}),reps:r,weekly_touch_goal:g};S.config=c;write("config/main",d=>d.set(c)).then(()=>{toast("Settings saved");render()})},
